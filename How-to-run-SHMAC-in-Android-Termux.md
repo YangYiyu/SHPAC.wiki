@@ -13,7 +13,7 @@
    - List all installed packages: `pkg list-installed`
 3. If your phone already has `root` access, you can switch to the root user by entering `su`.
 
-## Set up Termux environment.
+## Set up Termux environment
 1. Grant storage permission to Termux. Enter the following command in Termux:
 ```
 termux-setup-storage
