@@ -1,5 +1,3 @@
-# How to run SHMAC in Android Termux
-
 ## Setting up mobile environment
 1. Find an idle Android phone. This phone will serve as the "access proxy" in the SHMAC system, with all smart home apps installed on it. It will also function as the server for the SHMAC system, running Flask and Frida services.
 2. Obtain root access for the phone. There are various methods to root a phone, but this article recommends using the [Magisk root](https://topjohnwu.github.io/Magisk/install.html) method.
@@ -42,6 +40,8 @@ pkg install build-essential python python-pip git wget binutils openssl
 
 (2) Download "Frida Core DevKit" from the [Frida repository](https://github.com/frida/frida/releases), ensuring that the device's architecture and Frida version match. If you do not specify a version during installation, it will install the latest version of Frida, so you can download the latest version of "Frida Core DevKit" from the repository. For example, if the current latest version is 16.2.1, then for a 64-bit Android device, it would be: frida-core-devkit-16.2.1-android-arm64.tar.xz (as shown in the image below).
 
+
+
 (3) After downloading, there are four files (as shown in the image below). Transfer them to a fixed directory on your phone, such as: `/sdcard/frida/devkit/`
 
 (4) Set the directory from the previous step as the frida environment variable `FRIDA_CORE_DEVKIT`:
@@ -58,4 +58,32 @@ Note that this environment variable must be set by a regular user and not by the
 (2) After installing python, you can download the corresponding Frida version and "Frida Core DevKit" for your phone model, and install frida and frida-tools using the method mentioned above.
 
 4. Install uiautomator2
-- Using the command `pip install uiautomator2` will result in an error mainly because the dependency package "lxml" needs to be compiled separately, and special parameters need to be specified during the compilation process, these parameters...
+- Using the command `pip install uiautomator2` directly will result in an error, mainly because the dependency package "lxml" needs to be compiled separately, and the compilation process requires specific parameters that are not included in the default installation of uiautomator2.
+- First, install "lxml". Refer to the method mentioned in the [stackoverflow question](https://stackoverflow.com/questions/77594294/problem-installing-lxml-on-termux-on-android-10-with-python-3-11-6-and-pip-23-3), and enter the following commands:
+```
+pkg install python libxml2 libxslt pkg-config
+pip install cython wheel
+CFLAGS="-Wno-error=incompatible-function-pointer-types -O0" pip install lxml
+```
+The key is in the third command, which specifies the CFLAGS parameter.
+- Now, use the command `pip install uiautomator2` to install.
+
+## Configure and run SHMAC
+1. 配置ADB远程调试模式。Termux与手机上的ADB服务只能通过远程方式交互。如果手机安装的是Android11及以上版本的系统，那么可以直接使用”开发者选项“中的”无线调式“功能，否则按以下步骤启用ADB远程调试：
+    （1）先在PC上用USB线连接手机，在PC端输入`adb tcpip 5555`，将手机上的ADB服务启动在5555端口，端口号可以自定义。
+    （2）拔下USB线，在PC端输入`adb connect 手机ip:5555`。若显示连接成功，则证明手机上的ADB远程服务已成功启动。
+
+2. 将SHMAC源文件放到Termux中。
+    （1）将”SHMAC_termux.zip“拷贝到Termux主目录，通常是：`/data/data/com.termux/files/home/`。
+    （2）解压缩”SHMAC_termux.zip“并赋予所有文件可执行权限。
+    
+3. 运行SHMAC服务。
+    （1）在Termux中输入`adb connect 127.0.0.1:5555`，然后输入`adb devices`，确保当前有且仅有一个本地的ADB服务。
+    ![](vx_images/465514822264969.png =402x)
+    （2）在”MainWebService.py“文件中，确保attach_to_app方法给定了ip地址和端口号。
+    ```
+    hookUtil.attach_to_app(device_ip_port="127.0.0.1:27042", external_js=external_script)
+    ```
+    > 如果frida服务启动时未指定端口号，默认端口号是27042。指定端口号的启动方式是：`frida-server-16.2.1-android-arm64 -l 0.0.0.0:6666`
+    
+    （3）运行项目主文件：`python MainWebService.py`，如果出现如下界面，则说明运行成功。
