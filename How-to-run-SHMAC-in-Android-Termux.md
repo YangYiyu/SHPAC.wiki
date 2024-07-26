@@ -69,21 +69,22 @@ The key is in the third command, which specifies the CFLAGS parameter.
 - Now, use the command `pip install uiautomator2` to install.
 
 ## Configure and run SHMAC
-1. 配置ADB远程调试模式。Termux与手机上的ADB服务只能通过远程方式交互。如果手机安装的是Android11及以上版本的系统，那么可以直接使用”开发者选项“中的”无线调式“功能，否则按以下步骤启用ADB远程调试：
-    （1）先在PC上用USB线连接手机，在PC端输入`adb tcpip 5555`，将手机上的ADB服务启动在5555端口，端口号可以自定义。
-    （2）拔下USB线，在PC端输入`adb connect 手机ip:5555`。若显示连接成功，则证明手机上的ADB远程服务已成功启动。
+1. Configure ADB remote debugging mode. Termux and the ADB service on the phone can only interact remotely. If the phone is running Android 11 or above, the "Wireless debugging" feature in the "Developer options" can be used directly. Otherwise, follow the steps below to enable ADB remote debugging:
+(1) First, connect the phone to the PC with a USB cable, and on the PC enter `adb tcpip 5555` to start the ADB service on the phone on port 5555, the port number can be customized.
+(2) Unplug the USB cable, and on the PC enter `adb connect phone_ip:5555`. If the connection is successful, it means that the ADB remote service on the phone has been successfully started.
 
-2. 将SHMAC源文件放到Termux中。
-    （1）将”SHMAC_termux.zip“拷贝到Termux主目录，通常是：`/data/data/com.termux/files/home/`。
-    （2）解压缩”SHMAC_termux.zip“并赋予所有文件可执行权限。
-    
-3. 运行SHMAC服务。
-    （1）在Termux中输入`adb connect 127.0.0.1:5555`，然后输入`adb devices`，确保当前有且仅有一个本地的ADB服务。
-    ![](vx_images/465514822264969.png =402x)
-    （2）在”MainWebService.py“文件中，确保attach_to_app方法给定了ip地址和端口号。
-    ```
-    hookUtil.attach_to_app(device_ip_port="127.0.0.1:27042", external_js=external_script)
-    ```
-    > 如果frida服务启动时未指定端口号，默认端口号是27042。指定端口号的启动方式是：`frida-server-16.2.1-android-arm64 -l 0.0.0.0:6666`
-    
-    （3）运行项目主文件：`python MainWebService.py`，如果出现如下界面，则说明运行成功。
+2. Place the SHMAC source files into Termux.
+(1) Copy "SHMAC_termux.zip" to the Termux home directory, usually: `/data/data/com.termux/files/home/`.
+(2) Unzip "SHMAC_termux.zip" and grant executable permissions to all files.
+
+3. Run the SHMAC service.
+(1) Enter `adb connect 127.0.0.1:5555` in Termux, then enter `adb devices` to ensure that there is only one local ADB service.
+![](vx_images/465514822264969.png =402x)
+(2) In the "MainWebService.py" file, ensure that the attach_to_app method specifies the IP address and port number.
+```
+hookUtil.attach_to_app(device_ip_port="127.0.0.1:27042", external_js=external_script)
+```
+> If the frida service was started without specifying a port number, the default port number is 27042. The way to start with a specified port number is: `frida-server-16.2.1-android-arm64 -l 0.0.0.0:6666`
+
+(3) Run the main project file: `python MainWebService.py`, if the following interface appears, it means it has run successfully.
+```
